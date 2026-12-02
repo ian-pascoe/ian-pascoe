@@ -41,10 +41,10 @@ export default Alchemy.Stack(
       name: LEGACY_APEX,
     }).pipe(adopt(true), renamedFrom("Zone"));
 
-    // Manual-snippet Web Analytics on the primary zone. The site token is fed
-    // to the Astro build as PUBLIC_CF_BEACON_TOKEN (Worker env literals reach
-    // the build's process.env).
-    const analytics = yield* Cloudflare.Rum.Site("Analytics", {
+    // Manual-snippet Web Analytics on the primary zone. Uses a distinct logical
+    // ID so switching zones creates a fresh RUM site on ianpascoe.com instead
+    // of keeping the old ianpascoe.dev site via an in-place update.
+    const analytics = yield* Cloudflare.Rum.Site("PrimaryAnalytics", {
       zoneTag: primaryZone.zoneId,
       autoInstall: false,
     }).pipe(adopt(true));

@@ -1,0 +1,19 @@
+# offrig.toml — repository Environment configuration
+
+[env]
+setup = "mise use -g bun@1.4.2 && mise reshim"
+
+[deps]
+lockfiles = ["bun.lock"]
+command = "bun install --frozen-lockfile"
+
+[sync]
+remote_only = ["dist", ".astro", ".alchemy"]
+
+[resources]
+cpu = 4
+memory_mib = 8192
+disk_mib = 10240
+
+[run.env]
+CI = "1"

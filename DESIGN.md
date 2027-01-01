@@ -321,6 +321,6 @@ The closing station. The portrait in its gold hairline orbit, the ask, the email
 - **Don't** use gradient text, and don't use the Doppler gradient anywhere but the primary button's border.
 - **Don't** make UI glow; light is rendered by the disk, not emitted by controls.
 - **Don't** use capsules for tags, badges or skill chips; the capsule belongs to instrument controls and the transient observation notice.
-- **Don't** add a second typeface or set uppercase at normal width.
+- **Don't** add a second typeface or set uppercase at normal width, apart from the compact plate-status and observation-timestamp labels.
 - **Don't** animate anything on its own: no idle orbiting, no autoplay replay, no looping motion.
 - **Don't** use ember or disk blue as status or error colours; they mean receding and approaching matter.

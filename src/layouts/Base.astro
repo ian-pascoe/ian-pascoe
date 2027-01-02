@@ -91,12 +91,20 @@ const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
       renderLog();
       wireObservations();
 
+      const copyIdle = new WeakMap<HTMLButtonElement, string>();
+      const copyTimers = new WeakMap<HTMLButtonElement, number>();
+
       // Copy the address, for visitors whose mail link opens nothing.
       document.addEventListener("click", async (event) => {
         const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy]");
         const label = button?.querySelector("[data-copy-label]");
         if (!button || !label) return;
-        const idle = label.textContent;
+        let idle = copyIdle.get(button);
+        if (idle === undefined) {
+          idle = label.textContent ?? "";
+          copyIdle.set(button, idle);
+        }
+        window.clearTimeout(copyTimers.get(button));
         try {
           await navigator.clipboard.writeText(button.dataset.copy!);
           label.textContent = "Copied";
@@ -104,7 +112,11 @@ const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
           label.textContent = "Select and copy";
         }
         if (status) status.textContent = label.textContent === "Copied" ? "Address copied." : "";
-        window.setTimeout(() => (label.textContent = idle), 2400);
+        window.clearTimeout(copyTimers.get(button));
+        copyTimers.set(
+          button,
+          window.setTimeout(() => (label.textContent = idle), 2400),
+        );
       });
     </script>
   </body>

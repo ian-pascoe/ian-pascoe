@@ -231,6 +231,17 @@ html:not(.js) :is([data-replay], [data-viewpoints], [data-log-indicator], .obser
   text-transform: uppercase;
 }
 
+/* The portrait sits in its own orbit: a circle, one gold hairline around it. */
+.portrait {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
+
 /* Buttons: small instrument controls. The primary is ringed in the disk's own Doppler light. */
 .button {
   display: inline-flex;

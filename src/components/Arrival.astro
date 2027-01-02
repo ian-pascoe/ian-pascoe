@@ -1,6 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 import Mark from "./Mark.astro";
+import ProfileLinks from "./ProfileLinks.astro";
 import type { Exhibition } from "../lib/exhibition";
 import type { Fall } from "../lib/fall";
 import { symbolMark } from "../lib/marks";
@@ -16,7 +17,6 @@ const { profile, rooms } = exhibition;
 const current = rooms.filter((r) => r.role && !r.end);
 // Newest first: the lead figure is the most recent proof.
 const brightest = fall.fragments.filter((f) => f.work.featured).sort((a, b) => b.work.key - a.work.key);
-const xHandle = `@${new URL(profile.links.x).pathname.slice(1)}`;
 const firstYear = new Date(fall.firstTime).getUTCFullYear();
 ---
 
@@ -25,7 +25,7 @@ const firstYear = new Date(fall.firstTime).getUTCFullYear();
     <h1 id="arrival-name" class="arrival__name caps">{profile.name}</h1>
     <p class="arrival__headline">{profile.headline}</p>
     <div class="arrival__now-row">
-      <img class="arrival__portrait" src={portrait.src} width="168" height="210" alt={`Portrait of ${profile.name}`} />
+      <img class="portrait" src={portrait.src} width="168" height="210" alt={`Portrait of ${profile.name}`} />
       <ul class="arrival__now" role="list" aria-label="Now">
         {
           current.map((room) => (
@@ -58,14 +58,7 @@ const firstYear = new Date(fall.firstTime).getUTCFullYear();
         <span data-copy-label>Copy</span>
       </button>
     </p>
-    <ul class="arrival__links" role="list">
-      <li><a href="/resume">Resume</a></li>
-      <li><a href={profile.links.github} rel="noopener"><Mark name="github" />GitHub</a></li>
-      <li><a href={profile.links.linkedin} rel="noopener"><Mark name="linkedin" />LinkedIn</a></li>
-      <li>
-        <a href={profile.links.x} rel="noopener" aria-label={`X: ${xHandle}`}><Mark name="x" />{xHandle}</a>
-      </li>
-    </ul>
+    <ProfileLinks profile={profile} />
   </div>
 
   <div class="arrival__brightest">
@@ -121,16 +114,6 @@ const firstYear = new Date(fall.firstTime).getUTCFullYear();
     grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: var(--space-4);
     align-items: center;
-  }
-
-  .arrival__portrait {
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: 50% 22%;
-    outline: 1px solid var(--gold);
-    outline-offset: 3px;
   }
 
   .arrival__now {
@@ -206,21 +189,6 @@ const firstYear = new Date(fall.firstTime).getUTCFullYear();
   .arrival__email {
     min-height: 3.25rem;
     padding-inline: var(--space-6);
-  }
-
-  .arrival__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
-    font-size: var(--step--1);
-    color: var(--bone-soft);
-  }
-
-  .arrival__links a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 2.75rem;
   }
 
   .arrival__brightest {

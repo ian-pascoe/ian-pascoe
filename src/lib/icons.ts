@@ -3,7 +3,6 @@
  * caps, the weight of the disk's etched rings.
  */
 export const ICONS = {
-  mail: "M3.5 6.5h17v11h-17Zm0 .5 8.5 6.5L20.5 7",
   left: "M14.5 6 8.5 12l6 6",
   print: "M7 9V3.5h10V9M7 17H4.5V9h15v8H17M7 14h10v6.5H7Z",
   external: "M9 6h9v9M18 6 7 17",

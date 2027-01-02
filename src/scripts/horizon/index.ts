@@ -572,7 +572,7 @@ function tick(time: number): void {
     for (const key of ["dist", "incl", "spin", "shiftX", "shiftY", "at"] as const) {
       const delta = target[key] - shown[key];
       if (Math.abs(delta) > 1e-4) settled = false;
-      next[key] = settled && Math.abs(delta) <= 1e-4 ? target[key] : shown[key] + delta * k;
+      next[key] = shown[key] + delta * k;
     }
     shown = settled ? target : next;
   }
@@ -634,11 +634,12 @@ function stopReplay(completed = false): void {
   if (!replay) return;
   window.clearTimeout(replay.timer);
   replay = null;
+  const hadFocus = bar.contains(document.activeElement);
   bar.hidden = true;
   replayStatus.textContent = "";
   if (completed) observe("free-fall");
   const landing = current?.el ?? document.querySelector<HTMLElement>("[data-station='horizon']");
-  if (landing && bar.contains(document.activeElement)) {
+  if (landing && hadFocus) {
     landing.tabIndex = -1;
     landing.focus({ preventScroll: true });
   }
@@ -666,6 +667,7 @@ function replayStep(): void {
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-replay]")) {
   button.addEventListener("click", () => {
     measure();
+    if (replay) window.clearTimeout(replay.timer);
     replay = { timer: 0, step: 0 };
     bar.hidden = false;
     bar.querySelector<HTMLButtonElement>("[data-replay-stop]")!.focus({ preventScroll: true });

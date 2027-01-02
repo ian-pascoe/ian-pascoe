@@ -98,13 +98,6 @@ export function roomRange(room: Room): string {
   return `${room.start.label} – ${room.end ? room.end.label : "now"}`;
 }
 
-/** An org's short name for tight signage: drop the legal suffix; long multi-word names become their initials. */
-export function shortOrg(org: string): string {
-  const name = org.replace(/,?\s+(LLC|Inc\.?|Ltd\.?|Corp\.?)$/i, "");
-  const words = name.split(/\s+/);
-  return words.length >= 3 ? words.filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("") : name;
-}
-
 /** Skills sorted by name, each with the works that prove it. */
 export function mediaIndex(exhibition: Exhibition): { skill: string; works: Work[] }[] {
   const bySkill = new Map<string, Work[]>();

@@ -1,0 +1,45 @@
+---
+import Mark from "./Mark.astro";
+import type { Profile } from "../lib/exhibition";
+
+interface Props {
+  profile: Profile;
+  centered?: boolean;
+}
+
+const { profile, centered = false } = Astro.props;
+const xHandle = `@${new URL(profile.links.x).pathname.slice(1)}`;
+---
+
+<ul class:list={["profile-links", { "profile-links--centered": centered }]} role="list">
+  <li><a href="/resume">Resume</a></li>
+  <li><a href={profile.links.github} rel="noopener"><Mark name="github" />GitHub</a></li>
+  <li><a href={profile.links.linkedin} rel="noopener"><Mark name="linkedin" />LinkedIn</a></li>
+  <li>
+    <a href={profile.links.x} rel="noopener" aria-label={`X: ${xHandle}`}><Mark name="x" />{xHandle}</a>
+  </li>
+  <slot />
+</ul>
+
+<style>
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    font-size: var(--step--1);
+    color: var(--bone-soft);
+  }
+
+  .profile-links--centered {
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+  }
+</style>

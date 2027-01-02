@@ -105,7 +105,8 @@ vec4 disk(vec3 hit, float rr, vec3 dir) {
     float strength = mix(f.z > 0.5 && f.z < 1.5 ? 0.8 : 1.6, 3.2, f.w);
     emission += hot * core * strength;
     // A cold halo marks the current fragment's orbit.
-    float halo = exp(-pow((sqrt(d2) - size * 3.2) / (size * 0.35), 2.0));
+    float hd = (sqrt(d2) - size * 3.2) / (size * 0.35);
+    float halo = exp(-hd * hd);
     emission += GOLD * halo * f.w * 1.2;
   }
 

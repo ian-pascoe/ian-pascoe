@@ -61,7 +61,6 @@ const round = (n: number) => n.toFixed(4);
         data-band={room.id}
         data-time={work.key}
         data-featured={work.featured ? "" : undefined}
-        data-label={work.metric ?? (work.drawing.kind === "text" ? work.drawing.subject : work.title)}
         aria-labelledby={`${id}-title`}
       >
         {work.metric ? (

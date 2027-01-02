@@ -8,7 +8,7 @@
  * toward increasing φ.
  */
 
-export type Vec3 = [number, number, number];
+type Vec3 = [number, number, number];
 
 export interface View {
   /** Camera distance from the hole. */
@@ -23,11 +23,11 @@ export interface View {
 }
 
 /** Focal length in half-short-side units: about a 64° field across the short side. */
-export const FOCAL = 1.6;
+const FOCAL = 1.6;
 /** The shader's integration budget; the CPU tracer mirrors it. */
-export const STEPS = 180;
+const STEPS = 180;
 
-export interface Camera {
+interface Camera {
   pos: Vec3;
   right: Vec3;
   up: Vec3;
@@ -46,7 +46,7 @@ export function camera(view: View): Camera {
 }
 
 /** The ray leaving the camera through a screen point given in half-short-side units. */
-export function rayThrough(cam: Camera, view: View, x: number, y: number): Vec3 {
+function rayThrough(cam: Camera, view: View, x: number, y: number): Vec3 {
   const sx = x - view.shiftX;
   const sy = y - view.shiftY;
   const d: Vec3 = [
@@ -63,7 +63,7 @@ export function rayThrough(cam: Camera, view: View, x: number, y: number): Vec3 
  * returns where it first crosses the disk plane, or null when it falls in or
  * escapes first.
  */
-export function firstCrossing(origin: Vec3, dir: Vec3): Vec3 | null {
+function firstCrossing(origin: Vec3, dir: Vec3): Vec3 | null {
   let [px, py, pz] = origin;
   let [vx, vy, vz] = dir;
   const hx = py * vz - pz * vy;

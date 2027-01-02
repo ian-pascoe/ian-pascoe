@@ -2,11 +2,9 @@
 
 import type { MarkName } from "./marks";
 
-/** A date with the precision it was written in: year, month, or day. */
+/** A date with its ordering key, human label, and machine value. */
 export interface PartialDate {
   year: number;
-  month?: number;
-  day?: number;
   /** Start of the period in epoch milliseconds, for ordering. */
   time: number;
   /** Human label: "2019", "Jun 2019", or "15 Jun 2019". */
@@ -15,7 +13,7 @@ export interface PartialDate {
   iso: string;
 }
 
-export interface Link {
+interface Link {
   href: string;
   label: string;
 }
@@ -29,16 +27,12 @@ export interface Profile {
 }
 
 /**
- * How a work is drawn. Every drawing is an exact picture of its fact:
- * a reduction keeps what remains of 100 squares, an increase adds to 100,
- * a count draws one dot per unit (a ranking gilds the dot at its place),
- * a document is a seal (bearing its issuer's mark when it has one), a text
- * piece sets the subject in type.
+ * How a work is drawn: a metric is set in type as the plate's figure,
+ * a document is a seal (bearing its issuer's mark when it has one), and a
+ * text piece sets the subject in type.
  */
 export type Drawing =
-  | { kind: "reduction"; percent: number }
-  | { kind: "increase"; percent: number }
-  | { kind: "count"; value: number; plus: boolean; place?: number }
+  | { kind: "metric" }
   | { kind: "document"; tag: string; mark?: MarkName }
   | { kind: "text"; subject: string };
 
@@ -48,7 +42,6 @@ export type Status = keyof typeof STATUSES;
 
 export interface Work {
   id: string;
-  roomId: string;
   kind: "achievement" | "event";
   /** The work's title: the playful achievement name or the event title. */
   title: string;

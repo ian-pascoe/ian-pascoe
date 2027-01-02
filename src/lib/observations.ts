@@ -15,7 +15,7 @@ export const OBSERVATIONS = [
 ] as const;
 
 export type ObservationId = (typeof OBSERVATIONS)[number]["id"];
-export type Logged = Partial<Record<ObservationId, number>>;
+type Logged = Partial<Record<ObservationId, number>>;
 
 export const OBSERVED_EVENT = "observations:logged";
 const STORAGE_KEY = "ianpascoe.observations.v1";

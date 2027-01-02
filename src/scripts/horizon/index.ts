@@ -25,8 +25,6 @@ interface Station {
   phi: number;
   time: number;
   anchor: number;
-  /** Index into the fragment list, for fragment stations. */
-  fragment: number;
 }
 
 interface State extends View {
@@ -57,7 +55,6 @@ const narrowQuery = matchMedia("(max-width: 52rem)");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const stations: Station[] = [];
-let fragmentCount = 0;
 for (const el of document.querySelectorAll<HTMLElement>("[data-station]")) {
   const kind = el.dataset.station as Kind;
   stations.push({
@@ -67,7 +64,6 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-station]")) {
     phi: Number(el.dataset.phi ?? 0),
     time: kind === "band" || kind === "fragment" ? Number(el.dataset.time) : now,
     anchor: 0,
-    fragment: kind === "fragment" ? fragmentCount++ : -1,
   });
 }
 const fragments = stations.filter((s) => s.kind === "fragment");

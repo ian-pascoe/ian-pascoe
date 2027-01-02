@@ -7,30 +7,24 @@
 
 import { type Exhibition, type Room, type Work } from "./exhibition";
 
-/** Disk geometry in Schwarzschild radii (the horizon is r = 1). */
-export const DISK = {
-  /** Innermost stable circular orbit: the disk's inner edge. */
-  inner: 3,
+/** Orbit radii in Schwarzschild radii (the horizon is r = 1). */
+const DISK = {
   /** Where "now" orbits, just outside the inner edge. */
   now: 3.35,
   /** Where the first year of the record orbits. */
   rim: 13,
-  outer: 14.5,
 } as const;
 
 /** Angle between consecutive fragments, in radians, in the direction of orbit. */
 const STEP = 0.82;
 
-export interface Fragment {
+interface Fragment {
   id: string;
   work: Work;
-  room: Room;
   /** Orbit radius in Schwarzschild radii. */
   r: number;
   /** Angle on the disk at rest, in radians. */
   phi: number;
-  /** Position in the fall, from 0. */
-  index: number;
 }
 
 export interface Band {
@@ -53,7 +47,7 @@ export interface Fall {
 }
 
 /** A date's orbit: the first year on the rim, now at the inner edge, recent years given more room. */
-export function radiusAt(time: number, firstTime: number, now: number): number {
+function radiusAt(time: number, firstTime: number, now: number): number {
   const u = Math.min(1, Math.max(0, (time - firstTime) / (now - firstTime)));
   return DISK.now + (DISK.rim - DISK.now) * Math.pow(1 - u, 0.7);
 }
@@ -66,7 +60,6 @@ export function buildFall(exhibition: Exhibition): Fall {
     (a, b) => Number(Boolean(a.role)) - Number(Boolean(b.role)) || a.start.time - b.start.time,
   );
 
-  let index = 0;
   let phi = 0;
   const bands: Band[] = rooms.map((room) => {
     const alongside = room.role
@@ -78,7 +71,7 @@ export function buildFall(exhibition: Exhibition): Fall {
     const band: Band = { room, r: radiusAt(room.start.time, firstTime, now), phi, fragments: [], alongside };
     if (room.role) phi -= STEP;
     for (const work of room.works) {
-      band.fragments.push({ id: work.id, work, room, r: radiusAt(work.key, firstTime, now), phi, index: index++ });
+      band.fragments.push({ id: work.id, work, r: radiusAt(work.key, firstTime, now), phi });
       phi -= STEP;
     }
     return band;

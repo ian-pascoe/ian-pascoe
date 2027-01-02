@@ -25,7 +25,7 @@ const DateSchema = z.union([z.number().int(), z.string()]).transform((value, ctx
     : month
       ? `${MONTHS[month - 1]} ${year}`
       : String(year);
-  return { year, month, day, time: Date.UTC(year, (month ?? 1) - 1, day ?? 1), label, iso: text };
+  return { year, time: Date.UTC(year, (month ?? 1) - 1, day ?? 1), label, iso: text };
 });
 
 const LinkSchema = z.object({ href: z.url(), label: z.string().min(1) }).strict();
@@ -115,23 +115,21 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Reads a metric as the drawing that pictures it exactly. */
+/** Validates a metric and returns the drawing kind for a work with a figure. */
 function drawMetric(metric: string, where: string): Drawing {
   const text = metric.trim().replace("−", "-");
   const percent = /^(\+)?(\d{1,3})%$/.exec(text);
   if (percent) {
     const value = Number(percent[2]);
-    if (percent[1]) return { kind: "increase", percent: value };
-    if (value > 100) fail(`${where}: a reduction of "${metric}" is more than everything; use "+${value}%" for an increase`);
-    return { kind: "reduction", percent: value };
+    if (!percent[1] && value > 100)
+      fail(`${where}: a reduction of "${metric}" is more than everything; use "+${value}%" for an increase`);
+    return { kind: "metric" };
   }
   const count = /^(\d{1,4})(\+)?$/.exec(text);
-  if (count && Number(count[1]) >= 1 && Number(count[1]) <= 1000) {
-    return { kind: "count", value: Number(count[1]), plus: Boolean(count[2]) };
-  }
+  if (count && Number(count[1]) >= 1 && Number(count[1]) <= 1000) return { kind: "metric" };
   const rank = /^(\d{1,3})(?:st|nd|rd|th) of (\d{1,3})$/.exec(text);
   if (rank && Number(rank[1]) >= 1 && Number(rank[1]) <= Number(rank[2]) && Number(rank[2]) <= 100) {
-    return { kind: "count", value: Number(rank[2]), plus: false, place: Number(rank[1]) };
+    return { kind: "metric" };
   }
   return fail(`${where}: metric "${metric}" can't be drawn; use a reduction like "75%", an increase like "+30%", a count from 1 to 1000 like "5" or "300+", or a ranking out of at most 100 like "1st of 15"`);
 }
@@ -181,7 +179,6 @@ export function loadTimeline(source: string = raw, now: number = Date.now()): Ex
       link: span.link,
       works: span.achievements.map((a, index) => ({
         id: claim(a.id ?? `${span.id}-${slug(a.name)}`),
-        roomId: span.id,
         kind: "achievement",
         title: a.name,
         detail: a.detail,
@@ -202,7 +199,6 @@ export function loadTimeline(source: string = raw, now: number = Date.now()): Ex
   for (const event of entries.filter((e) => e.kind === "event")) {
     const work: Work = {
       id: claim(event.id),
-      roomId: "",
       kind: "event",
       title: event.title,
       detail: event.detail,
@@ -215,7 +211,7 @@ export function loadTimeline(source: string = raw, now: number = Date.now()): Ex
     };
     if (event.on) {
       const room = roomById.get(event.on) ?? fail(`event "${event.id}" is on unknown span "${event.on}"`);
-      room.works.push({ ...work, roomId: room.id });
+      room.works.push(work);
       continue;
     }
     // An event outside any role hangs in a room named for its org, shared with its org's other events.
@@ -228,7 +224,7 @@ export function loadTimeline(source: string = raw, now: number = Date.now()): Ex
         roomById.set(roomId, created);
         return created;
       })();
-    room.works.push({ ...work, roomId });
+    room.works.push(work);
     room.mark ??= event.mark;
     if (event.date.time < room.start.time) room.start = event.date;
     if (event.date.time > room.end!.time) room.end = event.date;

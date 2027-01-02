@@ -13,7 +13,7 @@ web
 - Production domain: `ianpascoe.com` (Cloudflare DNS), with `www.ianpascoe.com`, `ianpascoe.dev`, and `www.ianpascoe.dev` 301-redirecting to the apex (preserving path and query).
 - Bun as package manager and runtime.
 - Images: the assets-only deploy has no `/_image` endpoint (alchemy's Cloudflare adapter uses Astro's passthrough image service), so never use `astro:assets` `<Image>`/`<Picture>`/`getImage`. Import the file and render `<img src={asset.src}>`, sizing the source file itself.
-- Deploys: GitHub Actions deploys stage `prod` on push to `main`; each pull request deploys stage `pr-<n>` to a workers.dev preview URL, posted on the PR and destroyed when the PR closes. Alchemy state lives in the Cloudflare account (`Cloudflare.state()`).
+- Deploys: GitHub Actions deploys stage `prod` on push to `main`; each same-repo pull request deploys stage `pr-<n>` to a workers.dev preview URL, posted on the PR and destroyed when the PR closes (fork PRs are skipped). Alchemy state lives in the Cloudflare account (`Cloudflare.state()`).
 - CI credentials: a scoped Cloudflare user API token ("ianpascoe.dev deploy (alchemy + GitHub Actions)") plus account ID, stored as the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; the local alchemy `default` profile uses the same token. Account permissions: Workers Scripts Write, Secrets Store Write, Account Settings Read and Write (Web Analytics requires Read explicitly), Email Routing Addresses Write. Zone permissions on both `ianpascoe.com` and `ianpascoe.dev`: Zone Read, Zone Settings Write, Email Routing Rules Write, Dynamic URL Redirects Write, Workers Routes Write, DNS Write.
 - Email: `hi@ianpascoe.com` (primary) and `hi@ianpascoe.dev` (legacy), both forwarded to Ian's Gmail by Cloudflare Email Routing and managed in the same alchemy stack.
 - Analytics: Cloudflare Web Analytics only (no cookies, no consent banner). Visitor achievements are not tracked server-side.
@@ -26,7 +26,7 @@ Primary: hiring managers and recruiters evaluating Ian for a role. They arrive, 
 
 Ian Pascoe's personal website. It presents his career as a timeline in which milestones are shown as unlocked achievements. Success: a hiring visitor emails Ian. Secondary actions: opening his resume or GitHub.
 
-Headline: "Platform engineer & tech lead building AI-agent developer tools". The site does not say Ian is looking for work; he shares it with recruiters himself.
+Headline: "Principal platform engineer: AWS automation at RTX, AI-agent developer tools on the side". The site does not say Ian is looking for work; he shares it with recruiters himself.
 
 ## Positioning
 
@@ -36,7 +36,7 @@ A career told as a record of unlocked achievements, each tied to a concrete, dat
 
 - The repo is Ian's public GitHub profile repo (`ian-pascoe/ian-pascoe`). `README.md` must stay at the repo root, is maintained by hand, and is independent of the site build. Site code also lives at the repo root.
 - Timeline content is authored by Ian in one schema-validated file, `src/data/timeline.yaml`. Invalid data fails the build.
-- The entry model has two kinds. **Spans** (roles, education, companies) have start and end dates, and parallel spans run on separate tracks. **Events** (certifications, launches, milestones) are single dated points. Achievements are listed inside entries; an achievement may have its own date, and without one it belongs to its parent span.
+- The entry model has two kinds. **Spans** (roles and companies) have start and end dates, and parallel spans run on separate tracks. **Events** (education, certifications, launches, milestones) are single dated points. Achievements are listed inside entries; an achievement may have its own date, and without one it belongs to its parent span.
 - Content comes from Ian's own answers, recorded in `src/data/timeline.yaml`, the only source for the site and `/resume`. GitHub stars and npm downloads appear only as hand-written, rounded-down figures in a work's detail; the build fetches no data.
 - Public-content rules from Ian: Windchill, AWS, and Industry Øne may be named; savings may appear as percentages, never as dollar amounts; team sizes are never published. His aim toward RTX Technical Fellow stays off the site.
 - Visitor achievements: about 6–8, earned by exploring, with progress stored only in the visitor's browser (localStorage). No content is ever locked behind an achievement.
@@ -50,9 +50,9 @@ A career told as a record of unlocked achievements, each tied to a concrete, dat
 ## Brand Commitments
 
 - Name: Ian Pascoe. Location shown only as "Jacksonville, FL".
-- Contact channels: email, LinkedIn (`linkedin.com/in/ian-pascoe`), GitHub (`github.com/ian-pascoe`). No phone number and no street address anywhere on the site.
+- Contact channels: email, LinkedIn (`linkedin.com/in/ian-pascoe`), GitHub (`github.com/ian-pascoe`), X (`x.com/ianpascoe_`). No phone number and no street address anywhere on the site.
 - Faith appears only through the work itself (Spirit-Led Software, The AI Study Bible). The site contains no authored personal faith statements.
-- Portrait: `pfp.jpeg`, cropped to head and shoulders.
+- Portrait: `src/assets/portrait.webp` (168×210), cropped from `pfp.jpeg` to head and shoulders.
 - Anti-references: cartoonish or parody game UI that undercuts Ian with a hiring manager; the generic dark "developer portfolio" template; anything that plays sound or moves on its own.
 
 ## Evidence on Hand

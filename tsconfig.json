@@ -8,6 +8,12 @@
     "dist",
     "node_modules"
   ],
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ],
   "compilerOptions": {
     "types": [
       "bun"
